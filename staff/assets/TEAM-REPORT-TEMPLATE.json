@@ -1,0 +1,24 @@
+{
+  "time": "api",
+  "atualizado_em": "2026-12-03",
+  "prds": {"app-b2c": "<sha256 da cópia do PRD que o time usa>"},
+  "paralelismo": 2,
+  "producao_via": "front-end",
+  "etapas": [
+    {"id": "API-E1", "nome": "Fundação", "ordem": 1, "dono": "time",
+     "criterio_saida": "Projeto sobe em homologação com o healthcheck respondendo", "evidencia": ""},
+    {"id": "API-E2", "nome": "Homologação", "ordem": 2, "dono": "guilherme", "marco": "homologacao",
+     "criterio_saida": "Cenários do PRD validados em homologação", "evidencia": ""}
+  ],
+  "tarefas": [
+    {"id": "W0-T1", "etapa": "API-E1", "titulo": "Esqueleto do projeto", "sustenta": [],
+     "estado": "concluida", "estimativa_dias": [0.5, 1], "depende_de": [],
+     "jira": "VWAD-0000", "concluida_em": "2026-11-28", "evidencia": "commit 8dd1566"},
+    {"id": "W1-T1", "etapa": "API-E1", "titulo": "Endpoint de início de recarga",
+     "sustenta": ["app-b2c:RF01", "app-b2c:RN01"],
+     "estado": "prevista", "estimativa_dias": [1, 2], "depende_de": ["dados:MD-02"]}
+  ],
+  "bloqueios": [
+    {"descricao": "Escolha do provedor de pagamento", "aguarda": "guilherme", "desde": "2026-12-02"}
+  ]
+}

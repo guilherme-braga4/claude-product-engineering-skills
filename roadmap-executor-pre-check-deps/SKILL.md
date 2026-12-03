@@ -18,7 +18,7 @@ Prepare o trecho aprovado do Roadmap para execução contínua. Percorra o camin
 
 ## 1. Fixe a base e o limite de autonomia
 
-1. Localize PRD e Roadmap aprovados. Sem eles, solicite especificamente a entrada faltante; não decomponha implementação nem inicie Agent Team. Se houver documentação parcial, registre as lacunas sem inventar aprovação.
+1. Localize PRD e Roadmap aprovados. Em projeto com staff ([staff](../staff/SKILL.md)), o Roadmap é o `ROADMAP.md` do repositório do staff e o trecho a preparar é a etapa que ele liberou. Sem eles, solicite especificamente a entrada faltante; não decomponha implementação nem inicie Agent Team. Se houver documentação parcial, registre as lacunas sem inventar aprovação.
 2. Reutilize o escopo informado: fase, intervalo ou Roadmap completo. Pergunte apenas se faltar definição que altere a inspeção. Confira todos os itens do trecho escolhido, incluindo sua integração e entrega final.
 3. Leia arquitetura, Discovery, decisões, acordos e avaliações anteriores aplicáveis. Identifique contradições, aprovações e revisões vigentes. Não confunda hipótese com decisão.
 4. Recupere ou refine o acordo inicial: alcance, checkpoints, revisor, gates delegados, Git, publicação, ambientes e operações de dados. Registre respostas com referências; `roadmap-executor` deve reutilizá-las, não perguntar tudo de novo.

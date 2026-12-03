@@ -17,6 +17,10 @@ Detalhes de instalação e fluxo completo estão no [README](README.md); cada sk
 | "Vou mexer em código da Valeti." | `/valeti-jira-delivery` |
 | "A conversa ficou longa e perdi o fio do raciocínio." | `/chat-flowchart` |
 | "Quero planejar no modelo caro e executar em sessões mais baratas." | `/orchestrator` |
+| "Quero saber em que ponto o projeto está, o que falta e quando entrega." | `/staff` |
+| "Sei a solução; preciso das etapas até produção." | `/project-stages` |
+| "Essa escolha técnica tem perdas e ganhos." | `/trade-off` |
+| "Trabalho em duas máquinas e não quero depender de uma conversa aberta." | `/project-memory` |
 
 ## As skills
 
@@ -85,6 +89,30 @@ Detalhes de instalação e fluxo completo estão no [README](README.md); cada sk
 - **Par:** `orchestrator-executor` é o contrato que cada sessão executora carrega (escopo, autorrevisão, status `CONCLUÍDO` / `REVISAR` / `PERGUNTA` / `BLOQUEADO`). Você não a chama.
 - **Manutenção:** os ids de modelo ficam só na tabela "Modelos" de [`orchestrator/SKILL.md`](orchestrator/SKILL.md); a skill avisa quando houver versão mais nova.
 
+### `/staff` — o projeto visto pelo PRD e pelo Roadmap
+- **Para quê:** ter um único interlocutor acima das orquestradoras. Guarda o PRD oficial, é dono do Roadmap, mede PRD entregue, etapas e tarefas, projeta a data de produção e reporta o dia.
+- **Use quando:** o projeto tem mais de uma frente ou você precisa responder "quanto do PRD foi entregue, o que falta e quando".
+- **Não use para:** executar tarefa, escrever TaskPlan ou decidir trade-off; ele traz a decisão para você.
+- **Lembre:** o Roadmap existe antes de qualquer execução e só o staff o altera; "entregue" é em produção; toda data sai em faixa e com gordura; os dados ficam no repositório do staff do projeto, não na conversa.
+- **Painel:** `python3 staff/scripts/staff.py serve <repositório do staff>`.
+
+### `/project-stages` — etapas até produção
+- **Para quê:** quebrar uma solução ou frente em etapas com dono, critério de saída observável e estimativa em faixa.
+- **Use quando:** a solução já é conhecida (um incidente, um system design, uma frente do projeto) e você precisa reportar "etapa N de M".
+- **Não use para:** tarefas com aceite binário; isso é TaskPlan.
+
+### `/trade-off` — decisão com perdas e ganhos
+- **Para quê:** receber a decisão pronta para decidir: alternativas reais, o que cada uma ganha e perde, o que é difícil de reverter e uma recomendação.
+- **Lembre:** a skill recomenda e espera; quem decide é você.
+
+### `/project-memory` — o que cada time sabe, fora da conversa
+- **Para quê:** guardar em um repositório Git do projeto as decisões, constatações, suposições, perguntas e o estado atual de cada time, para qualquer sessão, em qualquer máquina, continuar o trabalho.
+- **Use quando:** o projeto roda em mais de uma máquina ou sessão, um time precisa saber o que outro decidiu, ou você quer fechar uma conversa sem perder o contexto. Funciona com ou sem `/staff`.
+- **Não use para:** substituir PRD, arquitetura ou TaskPlan (o registro aponta para eles), nem como a memória automática do Claude.
+- **Lembre:** você confirma o time uma vez (`/project-memory <projeto> <time>`); cada time grava só na própria memória; o que não foi conferido é `suposicao`; registro não se edita, se substitui; o que não está na memória vira `pergunta`, não inferência.
+- **Sessão que já existe:** peça a varredura; ela extrai o que a conversa já decidiu e grava em lote.
+- **Conferência:** `python3 project-memory/scripts/memory.py check --projeto <nome>`.
+
 ## Fluxo típico de uma iniciativa
 
 ```
@@ -102,5 +130,8 @@ Os primeiros passos são opcionais e as skills funcionam isoladas. Cada uma reva
 - **Fila real** é a tasklist interna do time; `docs/TASKS.md` é só espelho append-only para leitura humana.
 - **core vs no-core.** Fluxo quente: melhor código possível. No-core: o mais simples possível, sem abstração especulativa.
 - **Trabalho longo/cross-repo:** aplique `/large-workflow` — waves limitadas, checkpoints duráveis, integração verificada.
+- **Trade-off sobe.** Nenhum agente decide uma escolha com perdas e ganhos; ela chega a você no formato de `/trade-off`.
+- **Previsão:** sempre em faixa, com gordura e com produção como última etapa.
+- **Memória do projeto:** onde ela existe, a conversa não é fonte da verdade. Decisão e constatação são gravadas no turno em que acontecem, e o estado do time é regravado ao fechar cada ciclo.
 - **Orquestração:** com `/orchestrator` ativo, qualquer skill de execução (`/roadmap-executor` incluído) tem seus passos de implementação despachados para sessões executoras; o planejamento e os gates ficam na orquestradora.
 - **Compactação:** skills com `CONTEXT-COMPACTION.md` trazem dois prompts (persistir estado → `/compact`), nessa ordem.

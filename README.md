@@ -18,6 +18,10 @@ Skills pessoais e reutilizáveis para compreender um produto, orientar sua arqui
 | [`chat-flowchart`](chat-flowchart/SKILL.md) | Uma conversa longa acumulou raciocínio e você quer enxergá-lo de uma vez. | Fluxograma da conversa no canvas ao vivo do Excalidraw, atualizado só quando chamado. |
 | [`orchestrator`](orchestrator/SKILL.md) | Você quer planejar e decidir no modelo mais capaz e deixar implementação e revisão em sessões mais baratas. | Sessão orquestradora que especifica, despacha uma sessão executora por tarefa, controla ordem e conflitos e revisa por exceção. |
 | [`orchestrator-executor`](orchestrator-executor/SKILL.md) | Uma sessão foi aberta pela orquestradora para executar uma tarefa. Carregada pelo executor, não por você. | Entrega dentro do escopo do brief, autorrevisão contra os critérios e linha de status para a orquestradora. |
+| [`staff`](staff/SKILL.md) | Você quer acompanhar um projeto inteiro pelo PRD e pelo Roadmap, sem falar com cada time. | Sessão de staff acima das orquestradoras: PRD oficial, Roadmap do projeto, progresso em três números, previsão de produção com gordura, reporte diário e painel local. |
+| [`project-stages`](project-stages/SKILL.md) | A solução é conhecida e falta organizar o caminho até produção. | Etapas de ponta a ponta com dono, critério de saída e estimativa em faixa. |
+| [`trade-off`](trade-off/SKILL.md) | Uma escolha técnica tem perdas e ganhos e precisa da sua decisão. | Alternativas, o que cada uma ganha e perde, recomendação e registro da decisão. |
+| [`project-memory`](project-memory/SKILL.md) | Você trabalha no mesmo projeto em mais de uma máquina ou sessão e o que cada time sabe não pode ficar preso em uma conversa. | Memória do projeto em um repositório Git: decisões, constatações, suposições, perguntas e o estado atual de cada time, lidos por qualquer sessão. |
 
 ## Instalação no Claude Code
 
@@ -37,6 +41,10 @@ ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/ch
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/orchestrator ~/.claude/skills/orchestrator
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/orchestrator-executor ~/.claude/skills/orchestrator-executor
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/api-endpoint-mapping ~/.claude/skills/api-endpoint-mapping
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/staff ~/.claude/skills/staff
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/project-stages ~/.claude/skills/project-stages
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/trade-off ~/.claude/skills/trade-off
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/project-memory ~/.claude/skills/project-memory
 ```
 
 A `api-endpoint-mapping` delega o mapeamento ao agente `be-api-mapper`. Para o Claude Code encontrá-lo, instale a definição na pasta pessoal de agentes:
@@ -64,6 +72,10 @@ O comando de cada skill vem do nome de sua pasta:
 /chat-flowchart
 /orchestrator
 /api-endpoint-mapping
+/staff
+/project-stages
+/trade-off
+/project-memory
 ```
 
 `orchestrator-executor` não tem comando para você digitar no dia a dia: cada sessão executora a carrega porque o brief da orquestradora manda.
@@ -102,12 +114,54 @@ O que esperar ao usar:
 
 - **Você fala só com a orquestradora.** Os executores perguntam a ela; ela traz a você apenas decisões, aprovações e critérios que faltam.
 - **Gate de clareza.** Se menos de 50% das saídas finais tiverem critério observável de pronto, nenhum executor sobe e ela abre uma rodada de definição com você.
-- **Nível de planejamento.** Entrega isolada vai por brief direto. Desenvolvimento com vários passos exige TaskPlan, e projeto com várias frentes exige Roadmap. Com TaskPlan ou Roadmap vale o gate do PRD.
+- **Nível de planejamento.** Entrega isolada vai por brief direto. Desenvolvimento com vários passos exige TaskPlan. Projeto com várias frentes exige Roadmap, e o Roadmap é do staff: a orquestradora para e pede `/staff`. Com TaskPlan ou Roadmap vale o gate do PRD.
 - **Sem sobreposição.** Tarefas com dependência ou com o mesmo escopo de escrita rodam em série; escritores paralelos usam worktrees. O teto padrão por wave é o do `/large-workflow` (4 ativos, 2 escritores); o total de sessões não tem limite.
 - **Revisão por exceção.** A orquestradora confere a evidência do que voltou `CONCLUÍDO` e revisa a fundo só o que voltou `REVISAR`. Com muitas revisões acumuladas ela pode rodá-las em paralelo com um Workflow; ligar o Ultracode continua sendo escolha sua.
 - **Modelos em dia.** A cada ativação ela confere se há versão mais nova das duas famílias e avisa quando a tabela "Modelos" de [`orchestrator/SKILL.md`](orchestrator/SKILL.md) precisa ser atualizada. É o único lugar com ids fixos.
 
 O mecanismo de sessões (`start_session`, notas de retorno, worktrees) é o do app desktop do Claude Code e está em [`orchestrator/references/dispatch.md`](orchestrator/references/dispatch.md). Na CLI, onde não há sessões, a orquestradora usa subagentes com o mesmo brief e o mesmo contrato.
+
+## Staff: o projeto visto pelo PRD e pelo Roadmap
+
+`/staff <projeto>` transforma a sessão atual no staff do projeto, acima das orquestradoras: `você → staff → orquestradoras → executores`. Você fala com o staff; ele fala com os times. Instale `staff`, `project-stages`, `trade-off`, `orchestrator` e `prd-from-discovery` como pastas irmãs.
+
+- **Repositório do staff.** Um por projeto, fora dos repositórios de produto e deste repositório: PRDs oficiais, um reporte por time (`times/<time>.json`), decisões, relatórios, `ROADMAP.md` e o banco `staff.db`. O formato está em [`staff/references/report-contract.md`](staff/references/report-contract.md). Quando o projeto tem memória (`/project-memory`), ela mora nesse mesmo repositório.
+- **Guardião do PRD.** Uma versão oficial por PRD, gate de clareza antes de abrir qualquer time, aviso quando um time trabalha em versão antiga e quando um requisito não tem dono.
+- **Roadmap desde o momento zero.** Com o PRD claro, cada orquestradora entrega a previsão completa da sua frente (etapas e tarefas até produção) sem executar nada; o staff cruza tudo e publica o Roadmap para você aprovar. Só o staff altera o Roadmap; a orquestradora cuida do TaskPlan.
+- **Três números, nunca misturados.** PRD entregue (RF em produção), etapas do projeto e tarefas por time, sempre com numerador e denominador. As regras estão em [`staff/references/progress-and-forecast.md`](staff/references/progress-and-forecast.md).
+- **Previsão.** Produção é sempre a última etapa; toda data sai em faixa e com gordura (30% por padrão, nunca menos de 10%); estimativa cravada é recusada.
+- **Trade-offs e bloqueios** sobem `executor → orquestradora → staff → você`. Ninguém abaixo de você decide trade-off.
+- **Reporte e painel.** A cada chamada o staff gera o reporte do dia (concluído, números, previsão, o que precisa de você, linha para a daily). O painel sobe com:
+
+```bash
+python3 staff/scripts/staff.py serve <repositório do staff>
+```
+
+`/project-stages` e `/trade-off` também funcionam sozinhas, por exemplo para organizar a correção de um incidente até produção ou preparar uma decisão de arquitetura.
+
+## Memória do projeto: o que cada time sabe, fora da conversa
+
+`/project-memory <projeto> <time>` vincula a sessão atual a um time e passa a ler e gravar a memória do projeto. Ela existe para você trabalhar no mesmo projeto em mais de uma máquina, fechar uma conversa sem perder nada e deixar outra sessão, ou outra pessoa, continuar de onde o time parou. Não depende do staff: funciona com orquestradoras soltas ou com uma sessão comum.
+
+- **Repositório da memória.** Um repositório Git por projeto, fora dos repositórios de produto e deste repositório, clonado em cada máquina e fora de pastas sob iCloud. Com staff, é o mesmo repositório dele. O formato está em [`project-memory/references/record-contract.md`](project-memory/references/record-contract.md).
+- **Registro.** Um arquivo por decisão, constatação, suposição, pergunta ou resposta, nunca editado depois; correção é registro novo que substitui o antigo.
+- **Estado.** `estado/<time>.md` diz onde o time está agora e o que a próxima sessão faz primeiro. É o que dispensa o handoff entre máquinas.
+- **Cada time grava só na própria memória.** O time é confirmado por você uma vez e fica vinculado à sessão ou ao repositório; o script grava sempre na pasta desse time e recusa time que não existe. O que um time sabe sobre outro fica na memória dele, marcado como `sobre`, ou vira uma `pergunta`.
+- **Atualização.** Ler atualiza a cópia antes; gravar publica na hora e reenvia se a outra máquina publicou no intervalo. Sem rede, o script avisa e mostra a idade da cópia.
+- **Callback.** Ao fechar um ciclo, a orquestradora publica e, se o staff roda na mesma máquina, manda a ele a linha `MEMÓRIA <time>: atualizada`.
+- **Sessões que já existem.** A varredura ([`project-memory/references/sweep.md`](project-memory/references/sweep.md)) lê a transcrição com um subagente barato, você revisa a lista pela sessão e ela grava tudo em lote.
+
+Para começar um projeto: crie o repositório, dê a ele um remote privado e registre os times.
+
+```bash
+python3 project-memory/scripts/memory.py init <pasta> --projeto <nome>
+```
+
+```bash
+python3 project-memory/scripts/memory.py time-add <time> --escopo "<o que é e o que não é deste time>" --projeto <nome>
+```
+
+Na outra máquina, clone o repositório e rode `memory.py usar <pasta do clone>`. `memory.py check` confere a integridade: registro na pasta errada, commit fora do script, registro alterado depois de gravado.
 
 ## Fluxo recomendado
 

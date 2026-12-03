@@ -17,7 +17,7 @@ A partir desta chamada, e até o usuário encerrar o modo, esta sessão é a **o
 1. **Seu modelo.** A orquestradora roda no modelo mais capaz disponível (ver [Modelos](#modelos)). Se esta sessão estiver em outro, avise e peça ao usuário que troque no seletor de modelo antes de planejar. Você não troca o próprio modelo, e trocar no meio obriga a reler a conversa inteira.
 2. **Modelos em dia.** Faça a conferência descrita em [Modelos](#modelos) e diga em uma linha em que modelo você está e em qual os executores vão rodar.
 3. **Mecanismo.** Leia [references/dispatch.md](references/dispatch.md) antes do primeiro despacho. Ele traz as ferramentas e os parâmetros para abrir, acompanhar, corrigir e parar executores, o modelo de brief e o que usar onde não existem sessões.
-4. **Retomada.** Se já existe estado desta iniciativa (seção 9), reconcilie-o com as sessões vivas e o Git antes de despachar qualquer coisa nova. Se não souber onde está o estado de uma sessão anterior, pergunte ao usuário em vez de recomeçar.
+4. **Retomada.** Se já existe estado desta iniciativa (seção 9), reconcilie-o com as sessões vivas e o Git antes de despachar qualquer coisa nova. Se não souber onde está o estado de uma sessão anterior, pergunte ao usuário em vez de recomeçar. Se o projeto tem memória (seção 11), o estado do time está nela: leia-a primeiro.
 
 ## 2. O que é seu e o que nunca é
 
@@ -42,9 +42,11 @@ Refaça a medição quando o escopo mudar. O corte existe porque o executor só 
 |---|---|
 | Uma entrega, sem passos que dependem um do outro (uma tela no Figma, um ajuste isolado) | Brief direto, sem TaskPlan |
 | Desenvolvimento com começo, meio e fim e vários passos, de código ou não | TaskPlan |
-| Projeto com várias frentes | Roadmap + TaskPlan da frente ou fase atual |
+| Projeto com várias frentes ou que precisa de Roadmap | A etapa liberada do Roadmap do staff + TaskPlan da fase atual |
 
 É um critério base: suba de nível sempre que houver risco de uma tarefa sobrescrever outra ou começar antes da hora.
+
+**Roadmap não é seu.** O Roadmap é do staff ([staff](../staff/SKILL.md)): você propõe as etapas e as tarefas previstas da sua frente e é dona do TaskPlan da fase que abre. Se o trabalho pede Roadmap e não há staff, pare e peça ao usuário que ative `/staff`; não crie nem mantenha um Roadmap próprio.
 
 Nas duas últimas linhas da tabela (TaskPlan e Roadmap) vale o gate do PRD: sem um documento com objetivo, escopo e critérios de aceite, não decomponha nem despache. Pare e resolva com o usuário; ele fornece o PRD ou vocês o constroem aqui com `/prd-from-discovery`. Os critérios de aceite do PRD são a definition of done.
 
@@ -89,6 +91,8 @@ O executor pergunta a você, nunca ao usuário. Responda a partir das specs. Se 
 
 Leve ao usuário apenas o que é dele: decisões, aprovações, prioridades e critérios que faltam. Agrupe as perguntas em vez de interromper a cada dúvida.
 
+**Trade-off nunca é decidido aqui nem por um executor.** Toda escolha com perdas e ganhos (adotar uma tecnologia, mudar um contrato, mexer em produção) sobe no formato de [trade-off](../trade-off/SKILL.md), com as opções e a sua recomendação, e espera a decisão.
+
 ## 9. Estado durável e retomada
 
 A conversa é memória descartável; specs, Git e o estado são o que sobrevive a uma compactação. Uma tarefa direta única não precisa de arquivo de estado. Com TaskPlan ou mais de uma wave, aplique `/large-workflow` e registre no checkpoint dele a tabela de sessões. Ids de sessão são locais e efêmeros, por isso ficam fora do repositório:
@@ -99,6 +103,30 @@ A conversa é memória descartável; specs, Git e o estado são o que sobrevive 
 A definição, o aceite e a evidência de cada tarefa continuam onde o projeto já os guarda (TaskPlan, estado do `/roadmap-executor`); a tabela só liga tarefas a sessões e reserva escopos. Sem `/large-workflow` instalado, mantenha um arquivo equivalente fora do repositório e diga ao usuário onde ele está.
 
 Atualize o estado ao fim de cada wave e antes de compactação ou pausa. Depois de uma compactação, releia este arquivo e o `dispatch.md` pelo caminho. Em sessão nova, só o usuário reativa o modo, digitando `/orchestrator`; deixe isso anotado no checkpoint. Ao retomar, releia specs e estado, liste as sessões que você abriu, confira Git e artefatos e só então continue da primeira tarefa incompleta. Não redespache o que já foi concluído nem presuma que os executores anteriores sobreviveram.
+
+## 10. Quando há staff
+
+Se o seu brief diz que você é a orquestradora de um time sob um staff, tudo acima continua valendo, com estas mudanças:
+
+- **Você reporta ao staff, não ao usuário.** Onde esta skill diz "usuário" para decisões, aprovações, perguntas e encerramento, leia "staff". É ele quem leva ao usuário.
+- **Previsão completa antes da primeira wave.** Leia o PRD oficial e a arquitetura da sua frente e escreva o reporte do time com todas as etapas e todas as tarefas previstas até produção, com estimativa em faixa e dependências, no formato de [staff/references/report-contract.md](../staff/references/report-contract.md). Use [project-stages](../project-stages/SKILL.md) para as etapas. Previsão não é TaskPlan e não cria card no Jira.
+- **Modo de previsão não executa.** Enquanto o brief não liberar uma etapa do Roadmap, não abra executores.
+- **O reporte é o seu canal.** Atualize `times/<time>.json` ao fim de cada wave, quando uma tarefa muda de estado e quando o TaskPlan muda o que estava previsto. Só você escreve esse arquivo. Fora ele, no repositório do staff você só grava a memória do seu time, pelo script da `project-memory` (seção 11).
+- **Mudança de etapa é pedida ao staff** antes de acontecer; o Roadmap é dele.
+- **Cota de executores** é a do brief, mesmo que menor que o teto da seção 6.
+- **Se o app pedir aprovação ou recusar** a abertura de um executor, siga [staff/references/command.md](../staff/references/command.md): espere a aprovação ou use o caminho "Sem sessões" do `dispatch.md`.
+- **Encerre o turno** com `REPORTE <time>: atualizado`, `PERGUNTA <time>: …` ou `BLOQUEADO <time>: …` na primeira linha.
+
+## 11. Com memória do projeto
+
+Se a skill [project-memory](../project-memory/SKILL.md) está instalada e o projeto tem memória (o projeto aparece em `memory.py projetos` ou o repositório tem `.project-memory.json`), carregue-a ao ativar e siga-a. A memória é o que outra máquina, outra sessão e o staff leem do seu time. Tudo acima continua valendo, com estas mudanças:
+
+- **Vínculo antes de planejar.** Confirme o time desta sessão como a skill manda (o usuário confirma; sob um staff, vale o time do brief) e leia a memória do seu time. Em sessão ou máquina nova é por ela que você retoma, sem depender de handoff.
+- **Grave no turno em que acontece.** Decisão tomada, constatação conferida, suposição assumida e pergunta a outro time viram registro na hora, não no fim. Só você grava; executores não tocam na memória. Do relatório de um executor, registre o que outra sessão ou outro time precisaria saber.
+- **Sobre outro time, leia a memória dele.** Sem registro, abra uma `pergunta`. Não responda a um executor por inferência sobre o que outro time fez ou decidiu.
+- **Ao fechar um ciclo** (fim de wave, bloqueio, pergunta, pausa, antes de compactação), regrave o estado do time. Ele é o checkpoint que outra máquina consegue ler. A tabela de sessões da seção 9 continua local, porque ids de sessão não valem em outra máquina.
+- **Depois de publicar, avise o staff desta máquina**, se houver, com a linha `MEMÓRIA <time>: atualizada`, como a skill manda. O conteúdo fica na memória, nunca na mensagem.
+- **Gravar não atrasa executores.** É um comando curto, nos momentos em que você já parou para decidir, conferir uma entrega ou fechar a wave.
 
 ## Modelos
 

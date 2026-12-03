@@ -17,6 +17,8 @@ Conduza a execução de uma iniciativa refinada, aprovada e preparada. Planeje u
 
 **Execuções já iniciadas antes deste pre-check:** não resete entregas nem recomece a fase para criar um documento novo. Um conjunto existente de acordo, TaskPlan, evidências e estado pode servir de handoff equivalente se comprovar os mesmos pré-requisitos. Registre a equivalência e revalide o necessário; lacunas reais do trabalho restante voltam à pré-checagem. Ausência de um nome de arquivo específico não é bloqueio por si só.
 
+Quando o projeto tem um staff ([staff](../staff/SKILL.md)), o Roadmap aprovado é o `ROADMAP.md` do repositório do staff e o trecho autorizado é a etapa que ele liberou para o time; não crie nem mantenha um Roadmap próprio do time, e peça ao staff qualquer mudança de etapa.
+
 O TaskPlan não é pré-requisito de entrada. Sua criação detalha decisões aprovadas. Arquitetura formal é opcional: use os registros técnicos e de rastreabilidade definidos na preparação. Uma decisão substantiva pendente volta ao pre-check; não invente seções de ARCH nem métricas de aceite. Componentes a construir pelo próprio Roadmap são dependências internas sequenciadas, não recursos que obrigatoriamente precisavam existir antes do início.
 
 ## 2. Estabeleça o acordo de execução

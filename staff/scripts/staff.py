@@ -129,8 +129,16 @@ def conferir(projeto, requisitos, times, hoje):
             for dependencia in tarefa.get("depende_de", []):
                 if dependencia not in todas:
                     problema("erro", nome, "%s: depende de tarefa inexistente (%s)." % (rotulo, dependencia))
+    sem_dono = {}
     for chave, requisito in sorted(requisitos.items()):
         if chave not in sustentados and requisito["moscow"] != "WON'T":
+            sem_dono.setdefault(chave.split(":")[0], []).append(chave)
+    for prd, chaves in sem_dono.items():
+        if not any(s.startswith(prd + ":") for s in sustentados):   # PRD que nenhum time previu: um aviso só
+            problema("aviso", "-", "PRD '%s' sem dono: nenhum time previu tarefas para os seus %s requisitos "
+                                   "no escopo." % (prd, len(chaves)))
+            continue
+        for chave in chaves:
             problema("aviso", "-", "Requisito sem dono: %s (nenhuma tarefa prevista o sustenta)." % chave)
     return problemas
 
@@ -213,12 +221,18 @@ def calcular(pasta, hoje):
         lista.append(dict(requisito, chave=chave, degrau=degrau,
                           times=sorted({n for n, _ in por_requisito.get(chave, [])})))
     escopo = [r for r in lista if r["tipo"] == "RF" and r["moscow"] != "WON'T"]
-    must = [r for r in escopo if r["moscow"] == "MUST"]
+
+    def contar(rfs):
+        must = [r for r in rfs if r["moscow"] == "MUST"]
+        return {"rf_producao": sum(r["degrau"] == "producao" for r in rfs), "rf_escopo": len(rfs),
+                "must_producao": sum(r["degrau"] == "producao" for r in must), "must_escopo": len(must),
+                "degraus": {d: sum(r["degrau"] == d for r in rfs) for d in DEGRAUS}}
+
     estado["requisitos"] = lista
-    estado["prd"] = {
-        "rf_producao": sum(r["degrau"] == "producao" for r in escopo), "rf_escopo": len(escopo),
-        "must_producao": sum(r["degrau"] == "producao" for r in must), "must_escopo": len(must),
-        "degraus": {d: sum(r["degrau"] == d for r in escopo) for d in DEGRAUS}}
+    estado["prd"] = contar(escopo)
+    estado["prd"]["por_prd"] = [   # a mesma conta, PRD por PRD; a soma é o total do projeto
+        dict(contar([r for r in escopo if r["chave"].split(":")[0] == p["id"]]), id=p["id"], versao=p["versao"])
+        for p in projeto["prds"]]
 
     # 2 e 3. Etapas (peso = meio da faixa das tarefas) e tarefas por time; prazo declarado.
     agendas = [agendar(times, coluna) for coluna in (0, 1, 2)]
@@ -265,9 +279,33 @@ def calcular(pasta, hoje):
                         "fechadas": sum(e["fechada"] for e in todas_etapas), "total": len(todas_etapas)}
     base = [max([fim for _, fim in a.values()] or [0.0]) for a in agendas]
     estado["prazo"] = {
-        "declarada": {"base_dias": base, "gordura": gordura, "producao_em": [data(d) for d in base]},
+        # Sem tarefa prevista por nenhum time não há data; e a data só cobre os RF que têm tarefa.
+        "rf_sem_tarefa": sum(not r["times"] for r in escopo),
+        "declarada": None if not agendas[0] else {
+            "base_dias": base, "gordura": gordura, "producao_em": [data(d) for d in base]},
         "observada": None if sem_base or not observados else {
             "base_dias": max(observados), "gordura": gordura, "producao_em": data(max(observados))}}
+
+    # Prazo por PRD: fim das tarefas que sustentam o PRD, mais as tarefas de produção sem requisito
+    # dos times envolvidos (e de quem publica por eles), que valem para todo PRD que o time sustenta.
+    via = {t["time"]: t.get("producao_via") for t in times}
+    estado["prazo"]["por_prd"] = []
+    for p in projeto["prds"]:
+        prefixo = p["id"] + ":"
+        dele = {"%s:%s" % (t["time"], x["id"]) for t in times for x in tarefas_ativas(t)
+                if any(s.startswith(prefixo) for s in x.get("sustenta", []))}
+        envolvidos = {chave.split(":")[0] for chave in dele}
+        envolvidos |= {via[n] for n in envolvidos if via.get(n)}
+        for t in times:
+            producao = {e["id"] for e in t["etapas"] if e.get("marco") == "producao"}
+            if t["time"] in envolvidos:
+                dele |= {"%s:%s" % (t["time"], x["id"]) for x in tarefas_ativas(t)
+                         if x["etapa"] in producao and not x.get("sustenta")}
+        dias = [max(a[chave][1] for chave in dele) for a in agendas] if dele else None
+        estado["prazo"]["por_prd"].append({
+            "id": p["id"], "versao": p["versao"], "base_dias": dias,
+            "producao_em": [data(d) for d in dias] if dias else None,
+            "rf_sem_tarefa": sum(not r["times"] for r in escopo if r["chave"].startswith(prefixo))})
 
     # Pendências do Guilherme: PRD sem gate, decisões abertas e bloqueios que esperam por ele.
     pendencias = ["PRD '%s' ainda não passou no gate de clareza." % p["id"]
@@ -290,10 +328,22 @@ def fracao(numerador, denominador):
 
 def texto_prazo(prazo):
     declarada, observada = prazo["declarada"], prazo["observada"]
+    if not declarada:
+        return ["- **Sem previsão:** nenhum time reportou tarefas ainda."]
     linhas = ["- **Declarada pelos times:** base de %.0f a %.0f dias, gordura de %.0f%%, produção entre "
               "**%s e %s** (mais provável %s)." % (
                   declarada["base_dias"][0], declarada["base_dias"][2], 100 * declarada["gordura"],
                   declarada["producao_em"][0], declarada["producao_em"][2], declarada["producao_em"][1])]
+    if prazo["rf_sem_tarefa"]:
+        linhas.append("- **A data não cobre o projeto inteiro:** %s RF do escopo ainda não têm tarefa prevista."
+                      % prazo["rf_sem_tarefa"])
+    for p in (prazo["por_prd"] if len(prazo["por_prd"]) > 1 else []):
+        linhas.append("  - %s v%s: %s%s." % (
+            p["id"], p["versao"],
+            "produção entre %s e %s (mais provável %s)" % (p["producao_em"][0], p["producao_em"][2], p["producao_em"][1])
+            if p["producao_em"] else "sem previsão, nenhum time previu tarefas para ele",
+            "; não cobre %s RF sem tarefa prevista" % p["rf_sem_tarefa"]
+            if p["producao_em"] and p["rf_sem_tarefa"] else ""))
     if observada:
         linhas.append("- **Observada pelo ritmo real:** base de %.0f dias, gordura de %.0f%%, produção por volta de "
                       "**%s**." % (observada["base_dias"], 100 * observada["gordura"], observada["producao_em"]))
@@ -308,12 +358,18 @@ def texto_numeros(estado):
     linhas = [
         "- **PRD entregue (RF em produção):** %s; MUST: %s." % (
             fracao(prd["rf_producao"], prd["rf_escopo"]), fracao(prd["must_producao"], prd["must_escopo"])),
-        "  - Degraus dos RF no escopo: " + ", ".join("%s %s" % (ROTULOS[d], prd["degraus"][d]) for d in DEGRAUS) + ".",
+        "  - Degraus dos RF no escopo: " + ", ".join("%s %s" % (ROTULOS[d], prd["degraus"][d]) for d in DEGRAUS) + "."
+    ] + [
+        "  - %s v%s: %s; MUST: %s; %s." % (
+            p["id"], p["versao"], fracao(p["rf_producao"], p["rf_escopo"]), fracao(p["must_producao"], p["must_escopo"]),
+            ", ".join("%s %s" % (ROTULOS[d], p["degraus"][d]) for d in DEGRAUS if p["degraus"][d]) or "sem RF no escopo")
+        for p in (prd["por_prd"] if len(prd["por_prd"]) > 1 else [])
+    ] + [
         "- **Etapas do projeto:** %s em dias estimados; etapas fechadas: %s." % (
             fracao(etapas["dias_concluidos"], etapas["dias_totais"]), fracao(etapas["fechadas"], etapas["total"])),
-        "- **Tarefas por time:** " + "; ".join(
+        "- **Tarefas por time:** " + ("; ".join(
             "%s %s" % (t["time"], fracao(t["tarefas_concluidas"], t["tarefas_previstas"]))
-            for t in estado["times"]) + "."]
+            for t in estado["times"]) or "nenhum time reportou") + "."]
     return linhas
 
 
@@ -348,8 +404,9 @@ def texto_reporte(estado, anterior):
     linhas += feitas or ["- Nada concluído no período."]
     linhas += ["", "## Números", ""] + texto_numeros(estado)
     linhas += ["", "## Previsão", ""] + texto_prazo(estado["prazo"])
-    if anterior:
-        antes, agora = anterior["prazo"]["declarada"]["producao_em"], estado["prazo"]["declarada"]["producao_em"]
+    declarada = estado["prazo"]["declarada"]
+    if anterior and declarada and anterior["prazo"]["declarada"]:
+        antes, agora = anterior["prazo"]["declarada"]["producao_em"], declarada["producao_em"]
         linhas.append("- A previsão declarada continua a mesma." if antes == agora else
                       "- **A previsão declarada mudou:** de %s–%s para %s–%s." % (antes[0], antes[2], agora[0], agora[2]))
     linhas += ["", "## Em execução agora", ""]
@@ -362,10 +419,12 @@ def texto_reporte(estado, anterior):
         linhas += ["", "## Avisos do guardião do PRD", ""] + ["- [%s] %s" % (p["time"], p["mensagem"]) for p in avisos]
     prd = estado["prd"]
     linhas += ["", "## Linha para a daily", "",
-               "%s: %s dos requisitos em produção; etapas em %s; produção prevista entre %s e %s (com gordura)." % (
+               "%s: %s dos requisitos em produção; etapas em %s; %s." % (
                    estado["projeto"], fracao(prd["rf_producao"], prd["rf_escopo"]),
                    fracao(estado["etapas"]["dias_concluidos"], estado["etapas"]["dias_totais"]),
-                   estado["prazo"]["declarada"]["producao_em"][0], estado["prazo"]["declarada"]["producao_em"][2])]
+                   "produção prevista entre %s e %s (com gordura)" % (
+                       declarada["producao_em"][0], declarada["producao_em"][2])
+                   if declarada else "ainda sem previsão de produção")]
     return "\n".join(linhas) + "\n"
 
 

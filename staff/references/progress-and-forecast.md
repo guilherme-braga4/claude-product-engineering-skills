@@ -8,7 +8,7 @@ Todo número sai com numerador, denominador, data e versão do PRD. Percentual s
 
 | Número | Conta | Responde a |
 |---|---|---|
-| **PRD entregue** | RF em produção ÷ RF no escopo. WON'T fica fora; MUST aparece em destaque | "Quanto do PRD o negócio já tem?" |
+| **PRD entregue** | RF em produção ÷ RF no escopo. WON'T fica fora; MUST aparece em destaque. Sai para o projeto e, quando há mais de um PRD, PRD por PRD | "Quanto do PRD o negócio já tem?" |
 | **Etapas do projeto** | Dias estimados concluídos ÷ dias estimados totais (meio da faixa de cada tarefa); ao lado, etapas fechadas ÷ etapas | "Em que ponto do projeto estamos?" |
 | **Tarefas por time** | Concluídas ÷ previstas; descartadas fora | "Quanto cada time já fez?" |
 
@@ -39,6 +39,8 @@ Duas projeções, lado a lado:
 
 - **Declarada:** as estimativas dos times encadeadas pelas dependências, inclusive entre times, respeitando o paralelismo de cada um. Existe desde o momento zero.
 - **Observada:** tarefas restantes ÷ ritmo real do time nos últimos 14 dias. Só aparece quando todo time com trabalho restante tem pelo menos 3 conclusões na janela; antes disso o reporte diz "sem base ainda". Ela não considera dependências entre times, então serve para conferir a declarada, não para substituí-la.
+
+**Por PRD**, quando o projeto tem mais de um: a previsão declarada de cada PRD é o fim da última tarefa que sustenta um requisito dele, com a mesma gordura. Tarefa da etapa de produção sem `sustenta` vale para todo PRD que o time sustenta (e para os times que publicam por ele via `producao_via`); se cada PRD tem publicação própria, a tarefa de publicação cita os requisitos que ela põe em produção. PRD sem nenhuma tarefa prevista sai como "sem previsão", e a data avisa quantos RF dele ainda não têm tarefa. Não existe previsão observada por PRD: o ritmo é do time, não do PRD.
 
 Quando as duas divergem, diga qual e por quê em vez de escolher a mais conveniente. Quando a previsão declarada muda de um dia para o outro, o reporte diz de quanto para quanto e você explica a causa.
 

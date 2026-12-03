@@ -58,6 +58,7 @@ const numero = (titulo, n, d, nota) => el("div", {class: "cartao"}, el("h2", {},
 
 function gantt(s) {
   const linhas = s.times.flatMap(t => t.etapas.map(e => ({time: t.time, ...e})));
+  if (!linhas.length) return el("div", {class: "fraco"}, "Nenhuma etapa reportada ainda.");
   const fins = linhas.filter(e => e.fim).map(e => dia(e.fim[2]));
   if (!fins.length) return el("div", {class: "fraco"}, "Todas as etapas estão concluídas.");
   const inicio = dia(s.data), fim = new Date(Math.max(...fins)), rotulo = 260, largura = 620, alt = 26;
@@ -103,11 +104,14 @@ function desenhar(s) {
            `RF em produção · MUST: ${fracao(s.prd.must_producao, s.prd.must_escopo)}`),
     numero("Etapas do projeto", s.etapas.dias_concluidos, s.etapas.dias_totais,
            `dias estimados · ${fracao(s.etapas.fechadas, s.etapas.total)} etapas fechadas`),
-    el("div", {class: "cartao"}, el("h2", {}, "Produção prevista"),
+    !d ? el("div", {class: "cartao"}, el("h2", {}, "Produção prevista"), el("div", {class: "numero"}, "—"),
+            el("div", {class: "fraco"}, "Sem previsão: nenhum time reportou tarefas ainda."))
+       : el("div", {class: "cartao"}, el("h2", {}, "Produção prevista"),
        el("div", {class: "numero"}, `${curta(d.producao_em[0])} – ${curta(d.producao_em[2])}`),
        el("div", {class: "fraco"}, `Declarada: base ${Math.round(d.base_dias[0])}–${Math.round(d.base_dias[2])} dias + ` +
           `${Math.round(100 * d.gordura)}% de gordura; mais provável ${curta(d.producao_em[1])}.`),
-       el("div", {class: "fraco"}, o ? `Observada pelo ritmo real: ${curta(o.producao_em)}.` : "Observada: sem base ainda."))));
+       el("div", {class: "fraco"}, o ? `Observada pelo ritmo real: ${curta(o.producao_em)}.` : "Observada: sem base ainda."),
+       el("div", {class: "fraco"}, s.prazo.rf_sem_tarefa ? `Não cobre ${s.prazo.rf_sem_tarefa} RF ainda sem tarefa prevista.` : ""))));
   c.append(cartao("Precisa de você", lista(s.pendencias_guilherme)));
   c.append(cartao("Roadmap", gantt(s)));
   c.append(cartao("Times", tabela(["Time", "Tarefas", "Em execução agora", "Etapa atual", "Reporte"], s.times.map(t => {
@@ -117,7 +121,15 @@ function desenhar(s) {
             atual ? `${atual.nome}: ${fracao(atual.tarefas_concluidas, atual.tarefas_previstas)} tarefas` : "todas fechadas",
             t.atualizado_em];
   }))));
-  c.append(cartao("Degraus dos RF no escopo", tabela(Object.values(DEGRAUS), [Object.keys(DEGRAUS).map(k => s.prd.degraus[k])])));
+  const linhaPrd = (nome, p) => [nome, `${fracao(p.rf_producao, p.rf_escopo)} (${pct(p.rf_producao, p.rf_escopo)}%)`,
+    fracao(p.must_producao, p.must_escopo), ...Object.keys(DEGRAUS).map(k => p.degraus[k])];
+  const quando = (em, semTarefa) => !em ? "sem previsão" :
+    `${curta(em[0])} – ${curta(em[2])}` + (semTarefa ? ` (não cobre ${semTarefa} RF)` : "");
+  c.append(cartao("PRD entregue e produção prevista, por PRD (RF no escopo)",
+    tabela(["PRD", "Em produção", "MUST em produção", ...Object.values(DEGRAUS), "Produção prevista"],
+    [...s.prd.por_prd.map((p, i) => [...linhaPrd(`${p.id} v${p.versao}`, p),
+        quando(s.prazo.por_prd[i].producao_em, s.prazo.por_prd[i].rf_sem_tarefa)]),
+     [...linhaPrd("Projeto", s.prd), quando(d && d.producao_em, s.prazo.rf_sem_tarefa)]])));
   c.append(cartao("Requisitos", tabela(["Requisito", "Prioridade", "Degrau", "Times responsáveis"],
     s.requisitos.filter(r => r.moscow !== "WON'T").map(r =>
       [r.chave, r.moscow || r.tipo, DEGRAUS[r.degrau], r.times.join(", ") || el("span", {class: "alerta"}, "sem dono")]))));

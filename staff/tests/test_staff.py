@@ -170,6 +170,65 @@ class StaffTest(unittest.TestCase):
         self.assertIn("api · T1: Endpoint A", reporte)
         json.dumps(self.calcular())   # o estado servido ao painel é serializável
 
+    def test_sem_times_nao_ha_previsao(self):
+        for arquivo in (self.pasta / "times").glob("*.json"):
+            arquivo.unlink()
+        estado = self.calcular()
+        self.assertTrue(estado["calculado"])
+        self.assertIsNone(estado["prazo"]["declarada"])   # sem tarefas não existe data, muito menos "hoje"
+        avisos = [p["mensagem"] for p in estado["problemas"] if p["gravidade"] == "aviso"]
+        self.assertEqual(len([m for m in avisos if "sem dono" in m]), 1)   # um aviso por PRD, não um por requisito
+        reporte = staff.texto_reporte(estado, None)
+        self.assertIn("Sem previsão", reporte)
+        self.assertIn("ainda sem previsão de produção", reporte)
+        self.assertIn("nenhum time reportou", reporte)
+        self.assertIn("Sem previsão", staff.texto_roadmap(estado))
+
+    def test_previsao_avisa_rf_sem_tarefa(self):
+        api = copy.deepcopy(API)
+        api["tarefas"][1]["sustenta"] = []
+        self.gravar(api)
+        estado = self.calcular()
+        self.assertEqual(estado["prazo"]["rf_sem_tarefa"], 1)
+        self.assertIn("não cobre o projeto inteiro", staff.texto_reporte(estado, None))
+
+    def test_prd_entregue_por_prd(self):
+        origem = Path(self.tmp.name) / "PRD.md"
+        staff.main(["prd-add", str(self.pasta), "portal", str(origem), "--versao", "2.0"])
+        staff.main(["degrau", str(self.pasta), "app:RF01", "--para", "producao", "--evidencia", "release 1.0"])
+        estado = self.calcular()
+        por_prd = {p["id"]: (p["rf_producao"], p["rf_escopo"], p["must_escopo"]) for p in estado["prd"]["por_prd"]}
+        self.assertEqual(por_prd, {"app": (1, 2, 1), "portal": (0, 2, 1)})
+        # A soma dos PRDs é o número do projeto.
+        self.assertEqual((estado["prd"]["rf_producao"], estado["prd"]["rf_escopo"]), (1, 4))
+        reporte = staff.texto_reporte(estado, None)
+        self.assertIn("app v1.0: 1/2 (50%)", reporte)
+        self.assertIn("portal v2.0: 0/2 (0%)", reporte)
+
+    def test_prazo_por_prd(self):
+        origem = Path(self.tmp.name) / "PRD.md"
+        staff.main(["prd-add", str(self.pasta), "portal", str(origem), "--versao", "2.0"])
+        estado = self.calcular()
+        por_prd = {p["id"]: p for p in estado["prazo"]["por_prd"]}
+        # A publicação do front não cita requisito: vale para todo PRD que o front (ou quem publica por ele) sustenta.
+        self.assertEqual(por_prd["app"]["base_dias"], [4.0, 6.5, 9.0])
+        self.assertIsNone(por_prd["portal"]["producao_em"])   # nenhum time previu tarefas para o portal
+        self.assertEqual(por_prd["portal"]["rf_sem_tarefa"], 2)
+
+        api, front = copy.deepcopy(API), copy.deepcopy(FRONT)
+        api["tarefas"].append({"id": "T3", "etapa": "E1", "titulo": "Endpoint do portal", "sustenta": ["portal:RF01"],
+                               "estado": "prevista", "estimativa_dias": [1, 2]})
+        front["tarefas"][1]["sustenta"] = ["app:RF01"]   # publicação só do app
+        self.gravar(api, front)
+        estado = self.calcular()
+        por_prd = {p["id"]: p for p in estado["prazo"]["por_prd"]}
+        self.assertEqual(por_prd["app"]["base_dias"], [4.0, 6.5, 9.0])
+        self.assertEqual(por_prd["portal"]["base_dias"], [3.0, 4.5, 6.0])   # api:T2 e depois api:T3
+        self.assertEqual(por_prd["portal"]["rf_sem_tarefa"], 1)
+        reporte = staff.texto_reporte(estado, None)
+        self.assertIn("portal v2.0: produção entre", reporte)
+        self.assertIn("não cobre 1 RF sem tarefa prevista", reporte)
+
 
 if __name__ == "__main__":
     unittest.main()

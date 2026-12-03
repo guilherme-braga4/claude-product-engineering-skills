@@ -14,6 +14,9 @@ Skills pessoais e reutilizáveis para compreender um produto, orientar sua arqui
 | [`roadmap-executor-pre-check-deps`](roadmap-executor-pre-check-deps/SKILL.md) | PRD e Roadmap estão aprovados e é preciso fechar pré-requisitos antes da implementação. | Scan em Plan mode, refinamento por perguntas e relatório verificável de prontidão e checkpoints. |
 | [`roadmap-executor`](roadmap-executor/SKILL.md) | O trecho do Roadmap está preparado e autorizado para executar. | TaskPlan por fase, implementação iterativa, revisão e validação do produto em execução. |
 | [`valeti-jira-delivery`](valeti-jira-delivery/SKILL.md) | Uma entrega de código da Valeti será iniciada, retomada ou encerrada. | ROADMAP → Task pai → TASKPLAN → Subtasks via Rovo MCP, branch do pai e sincronização dos cards do usuário. |
+| [`chat-flowchart`](chat-flowchart/SKILL.md) | Uma conversa longa acumulou raciocínio e você quer enxergá-lo de uma vez. | Fluxograma da conversa no canvas ao vivo do Excalidraw, atualizado só quando chamado. |
+| [`orchestrator`](orchestrator/SKILL.md) | Você quer planejar e decidir no modelo mais capaz e deixar implementação e revisão em sessões mais baratas. | Sessão orquestradora que especifica, despacha uma sessão executora por tarefa, controla ordem e conflitos e revisa por exceção. |
+| [`orchestrator-executor`](orchestrator-executor/SKILL.md) | Uma sessão foi aberta pela orquestradora para executar uma tarefa. Carregada pelo executor, não por você. | Entrega dentro do escopo do brief, autorrevisão contra os critérios e linha de status para a orquestradora. |
 
 ## Instalação no Claude Code
 
@@ -29,6 +32,9 @@ ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/ar
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/roadmap-executor-pre-check-deps ~/.claude/skills/roadmap-executor-pre-check-deps
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/roadmap-executor ~/.claude/skills/roadmap-executor
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/valeti-jira-delivery ~/.claude/skills/valeti-jira-delivery
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/chat-flowchart ~/.claude/skills/chat-flowchart
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/orchestrator ~/.claude/skills/orchestrator
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/orchestrator-executor ~/.claude/skills/orchestrator-executor
 ```
 
 Antes de criar um link, confira se o destino já existe. Preserve ou remova conscientemente uma instalação anterior; `ln` não deve ser usado para sobrescrever uma pasta sem revisar seu conteúdo.
@@ -44,9 +50,52 @@ O comando de cada skill vem do nome de sua pasta:
 /roadmap-executor-pre-check-deps
 /roadmap-executor
 /valeti-jira-delivery
+/chat-flowchart
+/orchestrator
 ```
 
+`orchestrator-executor` não tem comando para você digitar no dia a dia: cada sessão executora a carrega porque o brief da orquestradora manda.
+
 O Claude também pode carregar uma skill automaticamente quando a solicitação corresponder à descrição do `SKILL.md`. A invocação explícita torna a intenção inequívoca.
+
+## Chat Flowchart: instalação com o MCP do Excalidraw
+
+`/chat-flowchart` desenha no canvas ao vivo do [mcp-excalidraw-server](https://github.com/yctimlin/mcp_excalidraw), então a instalação registra a skill e o servidor MCP de uma vez. Requisitos: Claude Code e Node 20 ou mais novo.
+
+```bash
+git clone https://github.com/guilherme-braga4/claude-product-engineering-skills.git
+```
+
+```bash
+./claude-product-engineering-skills/chat-flowchart/install.sh
+```
+
+O instalador copia a skill para `~/.claude/skills/chat-flowchart`, registra o MCP `excalidraw` no escopo do usuário (se já existir, mantém o seu) e baixa o pacote. Sem o script, por exemplo no Windows, copie a pasta `chat-flowchart` para `~/.claude/skills/` e rode:
+
+```bash
+claude mcp add excalidraw --scope user -- npx -y mcp-excalidraw-server
+```
+
+Uso: abra uma sessão nova, converse normalmente e digite `/chat-flowchart` quando quiser ver o raciocínio (ou `/chat-flowchart só a parte X` para um recorte). O desenho aparece em `http://127.0.0.1:3000` enquanto é feito. Ele só muda quando você chama a skill de novo; nas chamadas seguintes o desenho é atualizado, não refeito.
+
+- O servidor do canvas sobe sozinho com a sessão do Claude Code e usa a porta 3000. Se outra aplicação estiver nessa porta, pare-a antes de chamar a skill.
+- O canvas é um só para todas as conversas. Na primeira chamada de cada conversa a skill salva um snapshot do que havia e limpa o canvas.
+- Para exportar: menu ☰ do canvas → "Export image..." ou "Save to...", ou peça na conversa (PNG, SVG, arquivo `.excalidraw` ou link do excalidraw.com).
+
+## Orquestração: uma sessão pensa, as outras executam
+
+`/orchestrator` transforma a sessão atual em orquestradora. Ela roda no modelo mais capaz (hoje Fable) e fica com tudo o que vem antes da implementação: especificação, estratégia, roadmap, TaskPlan, ordem e paralelismo. Ela não produz o entregável de nenhuma tarefa. Cada tarefa vira uma sessão executora própria, no modelo de execução (hoje o Opus mais recente), que carrega [`orchestrator-executor`](orchestrator-executor/SKILL.md), entrega dentro do escopo do brief, revisa o próprio trabalho e devolve uma linha de status (`CONCLUÍDO`, `REVISAR`, `PERGUNTA` ou `BLOQUEADO`). Instale as duas pastas juntas, como irmãs.
+
+O que esperar ao usar:
+
+- **Você fala só com a orquestradora.** Os executores perguntam a ela; ela traz a você apenas decisões, aprovações e critérios que faltam.
+- **Gate de clareza.** Se menos de 50% das saídas finais tiverem critério observável de pronto, nenhum executor sobe e ela abre uma rodada de definição com você.
+- **Nível de planejamento.** Entrega isolada vai por brief direto. Desenvolvimento com vários passos exige TaskPlan, e projeto com várias frentes exige Roadmap. Com TaskPlan ou Roadmap vale o gate do PRD.
+- **Sem sobreposição.** Tarefas com dependência ou com o mesmo escopo de escrita rodam em série; escritores paralelos usam worktrees. O teto padrão por wave é o do `/large-workflow` (4 ativos, 2 escritores); o total de sessões não tem limite.
+- **Revisão por exceção.** A orquestradora confere a evidência do que voltou `CONCLUÍDO` e revisa a fundo só o que voltou `REVISAR`. Com muitas revisões acumuladas ela pode rodá-las em paralelo com um Workflow; ligar o Ultracode continua sendo escolha sua.
+- **Modelos em dia.** A cada ativação ela confere se há versão mais nova das duas famílias e avisa quando a tabela "Modelos" de [`orchestrator/SKILL.md`](orchestrator/SKILL.md) precisa ser atualizada. É o único lugar com ids fixos.
+
+O mecanismo de sessões (`start_session`, notas de retorno, worktrees) é o do app desktop do Claude Code e está em [`orchestrator/references/dispatch.md`](orchestrator/references/dispatch.md). Na CLI, onde não há sessões, a orquestradora usa subagentes com o mesmo brief e o mesmo contrato.
 
 ## Fluxo recomendado
 

@@ -9,6 +9,7 @@ Skills pessoais e reutilizáveis para compreender um produto, orientar sua arqui
 | [`high-level-engineering`](high-level-engineering/MANUAL.md) | A necessidade de Produto precisa virar arquitetura, contratos e direção de implementação. | Contexto técnico atual, decisão arquitetural, impactos e validação. |
 | [`product-as-is`](product-as-is/MANUAL.md) | É necessário mapear o Produto que existe hoje antes de iniciar uma frente. | Inventário completo, jornadas, regras, evidências, cobertura e handoff. |
 | [`prd-from-discovery`](prd-from-discovery/MANUAL.md) | Discovery e decisões precisam virar um contrato de Produto verificável. | PRD no template definido, rastreabilidade, aceite e questões pendentes. |
+| [`api-endpoint-mapping`](api-endpoint-mapping/MANUAL.md) | O Product Design listou o que cada tela precisa do servidor e o back-end precisa listar os endpoints em alto nível. | Catálogo de endpoints com objetivo, cobertura necessidade ↔ endpoint e perguntas ao design. |
 | [`product-engineering-readiness`](product-engineering-readiness/MANUAL.md) | Uma release, piloto ou expansão precisa de decisão de prontidão. | Veredito rastreável e lotes de ações prontos para aprovação. |
 | [`architecture-readiness`](architecture-readiness/MANUAL.md) | O diagnóstico de Readiness precisa virar arquitetura e ações de Engenharia para aprovação. | Snapshot datado, ARCH AS-IS/TO-BE, relatório de mudanças e matriz Produto ↔ Engenharia. |
 | [`roadmap-executor-pre-check-deps`](roadmap-executor-pre-check-deps/SKILL.md) | PRD e Roadmap estão aprovados e é preciso fechar pré-requisitos antes da implementação. | Scan em Plan mode, refinamento por perguntas e relatório verificável de prontidão e checkpoints. |
@@ -35,7 +36,17 @@ ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/va
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/chat-flowchart ~/.claude/skills/chat-flowchart
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/orchestrator ~/.claude/skills/orchestrator
 ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/orchestrator-executor ~/.claude/skills/orchestrator-executor
+ln -s /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/api-endpoint-mapping ~/.claude/skills/api-endpoint-mapping
 ```
+
+A `api-endpoint-mapping` delega o mapeamento ao agente `be-api-mapper`. Para o Claude Code encontrá-lo, instale a definição na pasta pessoal de agentes:
+
+```bash
+mkdir -p ~/.claude/agents
+cp /Users/guilhermebraga/Documents/repos/claude-product-engineering-skills/api-endpoint-mapping/agents/be-api-mapper.md ~/.claude/agents/be-api-mapper.md
+```
+
+Copie de novo depois de alterar a definição versionada. Sem o agente instalado, a skill faz o mapeamento na sessão principal, seguindo o mesmo arquivo.
 
 Antes de criar um link, confira se o destino já existe. Preserve ou remova conscientemente uma instalação anterior; `ln` não deve ser usado para sobrescrever uma pasta sem revisar seu conteúdo.
 
@@ -52,6 +63,7 @@ O comando de cada skill vem do nome de sua pasta:
 /valeti-jira-delivery
 /chat-flowchart
 /orchestrator
+/api-endpoint-mapping
 ```
 
 `orchestrator-executor` não tem comando para você digitar no dia a dia: cada sessão executora a carrega porque o brief da orquestradora manda.
@@ -103,7 +115,7 @@ As skills podem ser usadas isoladamente. Para uma iniciativa completa, a sequên
 
 1. `/product-as-is` para estabelecer o Produto existente com evidências.
 2. `/prd-from-discovery` para transformar o Discovery e decisões em requisitos e aceite de Produto.
-3. `/high-level-engineering` para desenhar ou revisar a direção técnica da mudança.
+3. `/high-level-engineering` para desenhar ou revisar a direção técnica da mudança. Quando a frente tem telas e o Product Design entrega o handoff com o que cada uma precisa do servidor, rode antes `/api-endpoint-mapping`: o catálogo de endpoints aprovado entra como insumo desta etapa.
 4. `/product-engineering-readiness` para confrontar o lançamento pretendido com Produto, Software e evidências atuais.
 5. `/architecture-readiness` como etapa pós-diagnóstico do Readiness: mapear a base avaliada, desenhar o destino completo e apresentar mudanças/ações rastreáveis para aprovação.
 6. `/roadmap-executor-pre-check-deps` em Plan mode para inspecionar cada entrega do trecho aprovado, resolver pendências e registrar o relatório de preparação.

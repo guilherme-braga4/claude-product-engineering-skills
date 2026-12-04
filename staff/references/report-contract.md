@@ -17,7 +17,7 @@ staff.db                   SQLite: histórico diário, degraus registrados e dec
 local/                     fora do Git: ids de sessão, que são locais e efêmeros
 ```
 
-Quando o projeto tem memória, ela mora neste mesmo repositório (`memoria.json`, `registro/<time>/`, `estado/<time>.md`), com os mesmos ids de time; o formato dela é definido só em [../../project-memory/references/record-contract.md](../../project-memory/references/record-contract.md). O reporte diz quanto falta e quando; a memória diz o que o time sabe, decidiu e onde está.
+Quando o projeto tem memória, ela fica em um repositório próprio, separado deste, com os mesmos ids de time; o formato dela é definido só em [../../project-memory/references/record-contract.md](../../project-memory/references/record-contract.md). O reporte diz quanto falta e quando; a memória diz o que o time sabe, decidiu e onde está.
 
 O arquivo é o canal de dados. Mensagem entre sessões serve só de gatilho ("atualize o seu reporte"), porque a nota de uma sessão carrega 400 caracteres e a sessão pode não existir amanhã. O Guilherme também é um time: `times/guilherme.json`, mantido pelo staff, guarda as etapas que são dele (system design, aprovações), para que entrem no prazo como as demais.
 

@@ -14,7 +14,7 @@ estado/<time>.md                onde o time está agora; regravado inteiro pelo 
 local/                          fora do Git: trava do script e a sessão do staff nesta máquina
 ```
 
-Quando o projeto tem staff, este é o mesmo repositório do staff: os arquivos dele (`projeto.json`, `ROADMAP.md`, `times/<time>.json`, `decisoes/`, `relatorios/`) convivem com os da memória, e os ids de time são os mesmos nos dois.
+A memória não é o repositório do staff. O do staff controla o projeto: PRDs oficiais, Roadmap, reportes e decisões. A memória guarda o que cada time sabe e onde está. O staff lê a memória como qualquer sessão e grava nela como o time `staff`; os ids de time são os mesmos nos dois repositórios.
 
 ## O que fica em cada máquina
 

@@ -111,7 +111,7 @@ Se o seu brief diz que você é a orquestradora de um time sob um staff, tudo ac
 - **Você reporta ao staff, não ao usuário.** Onde esta skill diz "usuário" para decisões, aprovações, perguntas e encerramento, leia "staff". É ele quem leva ao usuário.
 - **Previsão completa antes da primeira wave.** Leia o PRD oficial e a arquitetura da sua frente e escreva o reporte do time com todas as etapas e todas as tarefas previstas até produção, com estimativa em faixa e dependências, no formato de [staff/references/report-contract.md](../staff/references/report-contract.md). Use [project-stages](../project-stages/SKILL.md) para as etapas. Previsão não é TaskPlan e não cria card no Jira.
 - **Modo de previsão não executa.** Enquanto o brief não liberar uma etapa do Roadmap, não abra executores.
-- **O reporte é o seu canal.** Atualize `times/<time>.json` ao fim de cada wave, quando uma tarefa muda de estado e quando o TaskPlan muda o que estava previsto. Só você escreve esse arquivo. Fora ele, no repositório do staff você só grava a memória do seu time, pelo script da `project-memory` (seção 11).
+- **O reporte é o seu canal.** Atualize `times/<time>.json` ao fim de cada wave, quando uma tarefa muda de estado e quando o TaskPlan muda o que estava previsto. Só você escreve esse arquivo. A memória do seu time (seção 11) fica em outro repositório e é gravada só pelo script da `project-memory`.
 - **Mudança de etapa é pedida ao staff** antes de acontecer; o Roadmap é dele.
 - **Cota de executores** é a do brief, mesmo que menor que o teto da seção 6.
 - **Se o app pedir aprovação ou recusar** a abertura de um executor, siga [staff/references/command.md](../staff/references/command.md): espere a aprovação ou use o caminho "Sem sessões" do `dispatch.md`.

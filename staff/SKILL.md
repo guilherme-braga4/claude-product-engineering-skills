@@ -29,7 +29,7 @@ Responda em português, salvo pedido em contrário.
 
 ## 2. Entrada e retomada
 
-1. Localize o repositório do staff do projeto (um por projeto, fora dos repositórios de produto). Quando o projeto tem memória ([project-memory](../project-memory/SKILL.md)), é o mesmo repositório. Se não existir, crie com `python3 <pasta desta skill>/scripts/staff.py init <pasta> --projeto <nome>` depois de combinar o local com o usuário. Formato em [references/report-contract.md](references/report-contract.md).
+1. Localize o repositório do staff do projeto (um por projeto, fora dos repositórios de produto). A memória do projeto ([project-memory](../project-memory/SKILL.md)) é outro repositório: este controla PRD, Roadmap e reportes; ela guarda o que cada time sabe. Se não existir, crie com `python3 <pasta desta skill>/scripts/staff.py init <pasta> --projeto <nome>` depois de combinar o local com o usuário. Formato em [references/report-contract.md](references/report-contract.md).
 2. Leia `projeto.json`, `ROADMAP.md`, o último arquivo de `relatorios/` e os `times/*.json`. Eles e o `staff.db` são a sua memória; não dependa desta conversa nem da memória do Claude. Qualquer sessão nova vira o staff lendo esses arquivos.
 3. Rode `staff.py ingest <pasta>` e reconcilie com as sessões vivas (`local/`, `list_sessions {"linked": true}`) antes de abrir ou cobrar qualquer time.
 4. Se o projeto tem memória, carregue a `project-memory`, vincule esta sessão ao time `staff` (se ele não existir, crie-o com `memory.py time-add staff`; ativar `/staff` é o pedido do usuário para isso), registre que o staff roda nesta máquina com `memory.py staff --marcar` e leia o panorama com `memory.py ler`.

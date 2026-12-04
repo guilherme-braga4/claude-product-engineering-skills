@@ -498,11 +498,6 @@ def cmd_check(a):
     if motivo and motivo != "memória sem remote":
         print("ATENÇÃO: conferindo a cópia local; %s." % motivo)
     problemas = conferir(pasta)
-    if (pasta / "projeto.json").exists():       # o mesmo repositório também é o do staff
-        do_staff = [t["id"] for t in json.loads((pasta / "projeto.json").read_text(encoding="utf-8")).get("times", [])]
-        for time in do_staff:
-            if time not in times(pasta):
-                print("AVISO: o time %s está no projeto.json do staff e não existe na memória." % time)
     if problemas:
         print("%d problema(s):\n- %s" % (len(problemas), "\n- ".join(problemas)))
         sys.exit(1)

@@ -82,6 +82,18 @@ Derivado na leitura, nunca gravado:
 
 Toda leitura roda a mesma conferência e avisa quando há problemas. O script não impede que alguém edite os arquivos à mão; ele torna o desvio visível.
 
+## Vigia
+
+`memory.py vigiar` roda até ser interrompido: a cada `--intervalo` segundos (90 por padrão) faz `git fetch` e, se o remote avançou, escreve uma linha por novidade. Não altera a cópia local nem grava nada; a leitura continua sendo feita por `ler`.
+
+| Linha | Quando |
+|---|---|
+| `MEMÓRIA: <tipo> de <time> (<motivo>) · <título> · <id>` | Registro novo de outro time. Motivos: `para <time>`, `sobre <time>`, `responde a uma pergunta de <time>`. |
+| `MEMÓRIA: estado de <time> atualizado` | Só com `--tudo`. |
+| `MEMÓRIA: sem acesso ao remote; …` | Uma vez, depois de cinco consultas seguidas sem sucesso. |
+
+Sem `--tudo`, só entra o que tem o time da sessão como destino. Com `--tudo` (o staff), entra todo registro e todo estado de outro time. O que o próprio time grava nunca vira aviso para ele.
+
 ## Aviso ao staff
 
 A linha é `MEMÓRIA <time>: atualizada`, enviada pela sessão do time depois de publicar, só quando `memory.py staff` devolve um staff nesta máquina. O staff registra a própria sessão com `memory.py staff --marcar` (o id vem de `CLAUDE_CODE_HOST_SESSION_ID`, ou de `--id`) e a retira com `--limpar`. Esse registro fica em `local/`, por máquina.

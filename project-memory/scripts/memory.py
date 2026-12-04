@@ -13,6 +13,7 @@ import re
 import socket
 import subprocess
 import sys
+import time as relogio
 import unicodedata
 from pathlib import Path
 
@@ -134,8 +135,13 @@ def montar(meta, corpo):
 
 
 def desmontar(arquivo):
+    """Devolve (meta, corpo) de um arquivo de registro ou de estado."""
+    return desmontar_texto(arquivo.read_text(encoding="utf-8"))
+
+
+def desmontar_texto(texto):
     """Devolve (meta, corpo). Cada linha do cabeçalho é `chave: <valor em JSON>`."""
-    linhas = arquivo.read_text(encoding="utf-8").split("\n")
+    linhas = texto.split("\n")
     if linhas[0] != "---" or "---" not in linhas[1:]:
         raise ValueError("sem cabeçalho")
     fim = linhas.index("---", 1)
@@ -606,6 +612,71 @@ def cmd_quem(a):
     print("Pasta da memória: %s" % pasta_do_projeto(v["projeto"]))
 
 
+# ---------- vigia: o que chegou do remote para este time ----------
+
+def novidades(pasta, time, visto, novo, tudo=False):
+    """Linhas de aviso para o que entrou no remote entre os commits `visto` e `novo`.
+
+    Para um time: pergunta para ele, resposta a uma pergunta dele e registro sobre ele.
+    Com `tudo` (o staff): todo registro novo e todo estado regravado de outro time.
+    """
+    avisos = []
+    saida = git(pasta, "diff", "--name-status", "--no-renames", visto, novo, "--", "registro", "estado").stdout
+    for linha in saida.splitlines():
+        status, _, caminho = linha.partition("\t")
+        partes = caminho.split("/")
+        if partes[0] == "estado" and len(partes) == 2 and status != "D":
+            dono = partes[1][:-3]
+            if tudo and dono != time:
+                avisos.append("MEMÓRIA: estado de %s atualizado" % dono)
+            continue
+        if not (status == "A" and len(partes) == 3 and partes[2].endswith(".md")) or partes[1] == time:
+            continue
+        try:
+            meta = desmontar_texto(git(pasta, "show", "%s:%s" % (novo, caminho)).stdout)[0]
+        except ValueError:
+            continue
+        if meta.get("para") == time:
+            motivo = "para %s" % time
+        elif meta.get("sobre") == time:
+            motivo = "sobre %s" % time
+        elif meta.get("responde") and (pasta / "registro" / time / (meta["responde"] + ".md")).exists():
+            motivo = "responde a uma pergunta de %s" % time
+        elif tudo:
+            motivo = "para %s" % meta["para"] if meta.get("para") else "novo"
+        else:
+            continue
+        avisos.append("MEMÓRIA: %s de %s (%s) · %s · %s" % (
+            meta.get("tipo"), meta.get("time"), motivo, meta.get("titulo"), meta.get("id")))
+    return avisos
+
+
+def cmd_vigiar(a):
+    """Fica olhando o remote e escreve uma linha por novidade para este time. Não lê nem grava a memória."""
+    v = exigir_vinculo(a.sessao)
+    pasta, time = pasta_do_projeto(v["projeto"]), v["time"]
+    visto = git(pasta, "rev-parse", "@{u}").stdout.strip()
+    if not visto:
+        falha("a memória de %s ainda não tem remote publicado; não há o que vigiar." % v["projeto"])
+    falhas, voltas = 0, 0
+    while True:
+        if git(pasta, "fetch", "--quiet").returncode != 0:
+            falhas += 1
+            if falhas == 5:         # silêncio não é "sem novidade": avisa uma vez que está cego
+                print("MEMÓRIA: sem acesso ao remote; o vigia de %s não está enxergando novidades" % time, flush=True)
+        else:
+            falhas = 0
+            novo = git(pasta, "rev-parse", "@{u}").stdout.strip()
+            if novo and novo != visto:
+                for aviso in novidades(pasta, time, visto, novo, a.tudo):
+                    print(aviso, flush=True)
+                visto = novo
+        voltas += 1
+        if a.voltas and voltas >= a.voltas:
+            return
+        relogio.sleep(a.intervalo)
+
+
 def cmd_staff(a):
     """Diz se o staff do projeto roda nesta máquina, para o callback das orquestradoras."""
     pasta = pasta_do_projeto(projeto_padrao(a))
@@ -662,6 +733,10 @@ def main(argv=None):
     p.add_argument("--desde", help="AAAA-MM-DD")
     p.add_argument("--limite", type=int, default=20)
     sub.add_parser("check", parents=[comum], help="confere a integridade da memória")
+    p = sub.add_parser("vigiar", parents=[comum], help="avisa, uma linha por novidade, o que chegou do remote para este time")
+    p.add_argument("--tudo", action="store_true", help="todo registro e estado de outros times (staff)")
+    p.add_argument("--intervalo", type=int, default=90, help="segundos entre as consultas ao remote")
+    p.add_argument("--voltas", type=int, default=0, help=argparse.SUPPRESS)
     p = sub.add_parser("staff", parents=[comum], help="staff nesta máquina, para o callback")
     p.add_argument("--marcar", action="store_true")
     p.add_argument("--limpar", action="store_true")

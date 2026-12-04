@@ -127,6 +127,7 @@ Se a skill [project-memory](../project-memory/SKILL.md) está instalada e o proj
 - **Ao fechar um ciclo** (fim de wave, bloqueio, pergunta, pausa, antes de compactação), regrave o estado do time. Ele é o checkpoint que outra máquina consegue ler. A tabela de sessões da seção 9 continua local, porque ids de sessão não valem em outra máquina.
 - **Depois de publicar, avise o staff desta máquina**, se houver, com a linha `MEMÓRIA <time>: atualizada`, como a skill manda. O conteúdo fica na memória, nunca na mensagem.
 - **Gravar não atrasa executores.** É um comando curto, nos momentos em que você já parou para decidir, conferir uma entrega ou fechar a wave.
+- **Esperando outra máquina, ligue o vigia** da `project-memory` (seção 6 da skill). Ele avisa em um ou dois minutos quando chega resposta ou pergunta para o seu time; desligue quando não estiver mais esperando.
 
 ## Modelos
 

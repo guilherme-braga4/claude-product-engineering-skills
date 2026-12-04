@@ -278,6 +278,38 @@ class MemoriaEntreMaquinas(unittest.TestCase):
         self.assertEqual(codigo, 1)
         self.assertIn("alterou ou apagou um registro já gravado", saida)
 
+    # ----- vigia -----
+
+    def test_vigia_avisa_so_o_que_e_para_o_time(self):
+        self.a.rodar("registrar", "pergunta", "--titulo", "Qual o token?", "--para", "ux-ui", entrada="corpo")
+        pergunta = self.arquivos(self.a, "front-end")[0][:-3]
+        self.b.rodar("ler")                                    # a máquina pessoal já viu a pergunta
+        self.assertEqual(self.a.rodar("vigiar", "--voltas", "1", "--intervalo", "0")[1], "")   # nada novo
+        # o ux-ui responde, afirma algo sobre o front-end e decide algo que é só dele
+        self.b.rodar("registrar", "resposta", "--titulo", "Token primário", "--responde", pergunta, entrada="#0A5")
+        self.b.rodar("registrar", "constatacao", "--titulo", "Front usa cor antiga", "--sobre", "front-end",
+                     "--evidencia", "print", entrada="corpo")
+        self.b.rodar("registrar", "decisao", "--titulo", "Fonte Inter", "--decidido-por", "guilherme", entrada="corpo")
+        self.b.rodar("estado", entrada=ESTADO)
+        visto = git(self.a.clone, "rev-parse", "@{u}").strip()
+        git(self.a.clone, "fetch", "--quiet")
+        novo = git(self.a.clone, "rev-parse", "@{u}").strip()
+        do_time = memory.novidades(self.a.clone, "front-end", visto, novo)
+        self.assertEqual(len(do_time), 2)
+        self.assertIn("resposta de ux-ui (responde a uma pergunta de front-end) · Token primário", "\n".join(do_time))
+        self.assertIn("constatacao de ux-ui (sobre front-end) · Front usa cor antiga", "\n".join(do_time))
+        tudo = memory.novidades(self.a.clone, "staff", visto, novo, tudo=True)
+        self.assertEqual(len(tudo), 4)
+        self.assertIn("MEMÓRIA: estado de ux-ui atualizado", tudo)
+        # o que o próprio time grava não vira aviso para ele
+        self.assertEqual(memory.novidades(self.b.clone, "ux-ui", visto, novo), [])
+
+    def test_vigia_em_execucao_emite_o_que_chega_e_nao_repete(self):
+        self.b.rodar("registrar", "pergunta", "--titulo", "Qual o endpoint?", "--para", "front-end", entrada="corpo")
+        codigo, saida = self.a.rodar("vigiar", "--voltas", "2", "--intervalo", "0")
+        self.assertEqual(codigo, 0, saida)
+        self.assertEqual(saida.count("pergunta de ux-ui (para front-end) · Qual o endpoint?"), 1)
+
     # ----- staff nesta máquina -----
 
     def test_staff_marcado_fica_so_nesta_maquina(self):

@@ -72,7 +72,7 @@ The calculation rules live in `staff/references/progress-and-forecast.md` and ar
 Run the project-memory tests, and use the script against a project's memory repository (never against this repo):
 ```bash
 python3 -m unittest discover -s project-memory/tests
-python3 project-memory/scripts/memory.py <init|usar|projetos|maquina|times|time-add|vincular|quem|registrar|estado|ler|check|staff> ...
+python3 project-memory/scripts/memory.py <init|usar|projetos|maquina|times|time-add|vincular|quem|registrar|estado|ler|check|vigiar|staff> ...
 ```
 The write path (session-to-team binding, record validation, pull, commit and push with retry) is the part treated as core and is covered by the tests; the rest is deliberately minimal. The format lives only in `project-memory/references/record-contract.md`.
 

@@ -150,6 +150,7 @@ python3 staff/scripts/staff.py serve <repositório do staff>
 - **Atualização.** Ler atualiza a cópia antes; gravar publica na hora e reenvia se a outra máquina publicou no intervalo. Sem rede, o script avisa e mostra a idade da cópia.
 - **Callback.** Ao fechar um ciclo, a orquestradora publica e, se o staff roda na mesma máquina, manda a ele a linha `MEMÓRIA <time>: atualizada`.
 - **Sessões que já existem.** A varredura ([`project-memory/references/sweep.md`](project-memory/references/sweep.md)) lê a transcrição com um subagente barato, você revisa a lista pela sessão e ela grava tudo em lote.
+- **Vigia.** `memory.py vigiar`, ligado pela sessão em segundo plano, consulta o remote sem gastar tokens e acorda a sessão em um ou dois minutos quando outra máquina grava algo para o time dela. O staff vigia tudo.
 
 Para começar um projeto: crie o repositório, dê a ele um remote privado e registre os times.
 

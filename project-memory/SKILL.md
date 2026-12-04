@@ -80,11 +80,22 @@ Cada gravação termina com `Situação:`.
 
 Ao fechar um ciclo, depois de publicado, rode `<script> staff`. Se houver staff nesta máquina, mande a ele, com `SendMessage` e `to` igual ao id devolvido, uma única linha: `MEMÓRIA <time>: atualizada`. O conteúdo fica na memória, nunca na mensagem. Avise por ciclo fechado, não por registro: cada aviso acorda o staff. Se a mensagem não for entregue, siga; a memória publicada basta. Subagentes e executores não avisam o staff.
 
-## 6. Varredura de uma sessão que já existe
+## 6. Vigie o remote quando espera outra máquina
+
+Para saber em um ou dois minutos que outro time gravou algo para o seu, sem esperar o próximo turno, ligue o vigia com a ferramenta `Monitor`: comando `<script> vigiar`, `timeout_ms` no máximo (1800000) e a descrição `memória <projeto> · <time>`. Ele consulta o remote em segundo plano, sem gastar tokens, e só escreve uma linha quando chega uma pergunta para o seu time, uma resposta a uma pergunta sua ou um registro sobre o seu time. O staff usa `<script> vigiar --tudo`, que avisa de todo registro e de todo estado regravado dos outros times.
+
+- **Cada linha `MEMÓRIA: …` traz o id do registro.** Leia só ele (`<script> ler --registro <id>`), aja e, se for o caso, responda gravando. Não releia a memória inteira a cada aviso.
+- **Ler não publica nada.** Só grave quando houver o que registrar; um aviso não pede resposta por si só.
+- **O vigia expira em até 30 minutos.** Religue-o ao receber o aviso de expiração enquanto ainda estiver esperando; religar é um turno curto, então não o mantenha ligado sem motivo.
+- **Ligue quando faz sentido:** o staff, enquanto acompanha o projeto; um time, enquanto tem pergunta aberta para outra máquina ou o usuário pedir. Desligue com `TaskStop` ao encerrar.
+- **`MEMÓRIA: sem acesso ao remote`** significa que o vigia está cego: diga ao usuário e não trate o silêncio como ausência de novidade.
+- Sem a ferramenta `Monitor`, não há vigia: vale a leitura no início de cada turno.
+
+## 7. Varredura de uma sessão que já existe
 
 Para trazer à memória o que uma conversa já decidiu e constatou, siga [references/sweep.md](references/sweep.md): um subagente no modelo mais barato lê a transcrição e propõe os registros, você revisa a lista e grava em lote. Termine regravando o estado.
 
-## 7. O que nunca fazer
+## 8. O que nunca fazer
 
 - Editar, mover ou apagar arquivos de `registro/` e `estado/` à mão, ou rodar `git` no repositório da memória. Só o script escreve ali.
 - Vincular a sessão a um time sem a resposta do usuário ou o brief do staff.

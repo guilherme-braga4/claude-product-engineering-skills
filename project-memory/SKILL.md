@@ -24,6 +24,7 @@ Responda em português, salvo pedido em contrário.
    - por fim, para criar um time novo, os nomes comuns: `produto` (discovery e PRD), `ux-ui` (protótipo e Product Design), `front-end`, `back-end`, `dados`, `infra`, `qa`. Projeto com mais de um time na mesma área usa nomes específicos, como `api` e `gateway-csms`.
 4. **Vincule só depois da resposta:** `<script> vincular <projeto> <time>`. Time novo é criado antes, com a linha de escopo confirmada pelo usuário: `<script> time-add <time> --escopo "<o que é e o que não é deste time>" --projeto <projeto>`. Se o repositório atual é de um time só, ofereça `--repo`, que grava `.project-memory.json` na raiz para as próximas sessões não precisarem perguntar; commitar esse arquivo é decisão do usuário.
 5. **Sob um staff**, o time vem do brief do staff e vale como confirmação.
+6. **Logo depois de vincular, não pergunte o que gravar.** Sessão que já tem conversa acumulada sobre o trabalho do time faz a varredura (seção 7) e regrava o estado (seção 4), sem pedir confirmação. Sessão nova, ou retomada sem nada a registrar, só lê a memória do time (seção 2). A única exceção é o pedido do usuário dizer outra coisa, como "só vincular" ou "só o estado".
 
 Mostre sempre a linha `Memória: <projeto> · time <time> · máquina <máquina>` que o script devolve, para o usuário ver onde esta sessão grava.
 
@@ -93,7 +94,7 @@ Para saber em um ou dois minutos que outro time gravou algo para o seu, sem espe
 
 ## 7. Varredura de uma sessão que já existe
 
-Para trazer à memória o que uma conversa já decidiu e constatou, siga [references/sweep.md](references/sweep.md): um subagente no modelo mais barato lê a transcrição e propõe os registros, você revisa a lista e grava em lote. Termine regravando o estado.
+Faça-a uma vez, logo depois de vincular uma sessão que já tem conversa acumulada (seção 1, passo 6), ou quando o usuário pedir. Para trazer à memória o que uma conversa já decidiu e constatou, siga [references/sweep.md](references/sweep.md): um subagente no modelo mais barato lê a transcrição e propõe os registros, você revisa a lista e grava em lote. Termine regravando o estado.
 
 ## 8. O que nunca fazer
 

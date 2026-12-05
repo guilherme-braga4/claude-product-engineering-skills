@@ -54,7 +54,7 @@ O Roadmap é o artefato que o usuário acompanha: `ROADMAP.md`, único por proje
 
 ## 5. Comando das orquestradoras
 
-Uma orquestradora por frente, sempre separadas: dados, back-end, front-end, protótipo, produto e as demais que o projeto pedir. Use a que o usuário apontar; sem indicação, abra a sua conforme [references/command.md](references/command.md), respeitando os tetos de `projeto.json`. Um time de produto pode ajudar a traduzir o PRD para os outros, mas o responsável pelo PRD continua sendo você.
+Uma orquestradora por frente, sempre separadas: dados, back-end, front-end, protótipo, produto e as demais que o projeto pedir. Use a que o usuário apontar (se ela já rodava antes de você, adote-a pela seção "Adotar orquestradoras que já existem" de [references/command.md](references/command.md)); sem indicação, abra a sua conforme [references/command.md](references/command.md), respeitando os tetos de `projeto.json`. Um time de produto pode ajudar a traduzir o PRD para os outros, mas o responsável pelo PRD continua sendo você.
 
 A orquestradora reporta a você, não ao usuário: previsão completa antes da primeira wave, reporte atualizado ao fim de cada wave, perguntas e trade-offs para você. O relato dela é informação; antes de registrar um degrau ou fechar uma etapa, confira a evidência no Git, no Jira ou no ambiente.
 

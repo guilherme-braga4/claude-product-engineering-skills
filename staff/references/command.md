@@ -38,6 +38,17 @@ Pedido deste turno: <previsão completa | abrir a wave da etapa liberada | atual
 
 ## Executores sob uma orquestradora aberta pelo staff
 
+## Adotar orquestradoras que já existem
+
+Quando o usuário aponta orquestradoras que já rodavam antes de você, nesta máquina ou em outra, você não as abre nem manda brief: grava a adoção na memória do projeto e o usuário a confirma em cada sessão. É a palavra dele que põe a sessão sob o staff; um registro seu, sozinho, não. Sem memória do projeto, o usuário cola na sessão o brief de "Abrir uma orquestradora".
+
+1. **Vincule-se ao time `staff`** com a skill `project-memory`. Se o time não existe, criá-lo é ato do usuário.
+2. **Grave uma `decisao`** com `--decidido-por guilherme`, depois de o usuário confirmar o texto: "O projeto <projeto> passa a ter staff; os times reportam a ele". No corpo: o que muda para o time (seção 10 da `orchestrator`), o remote do repositório do staff, os caminhos relativos do reporte (`times/<time>.json`) e dos PRDs oficiais, o recorte aberto e a etapa liberada, se houver. Nada de caminho absoluto: ele não vale na outra máquina.
+3. **Grave uma `pergunta` para cada time adotado** (`--para <time>`): se leu a decisão `<id>`, onde está, o que está em execução e que acordos tem em aberto com outros times.
+4. **Entregue ao usuário a linha** que ele diz em cada orquestradora: "O <projeto> agora tem staff. Leia a memória do time `staff` e siga a adoção da seção 10 da `orchestrator`."
+5. **Pergunta aberta é time ainda não adotado.** `memory.py ler staff` lista as que faltam. Não cobre, não libere etapa e não conte como sob o seu comando o time que não respondeu; diga ao usuário quais faltam e em qual máquina estão.
+6. **Com a `resposta`**, anote a sessão do time, se for desta máquina, e confira se o reporte dele chegou (`staff.py ingest`). Time de outra máquina só entrega reporte se tiver o clone do repositório do staff; enquanto não tiver, o que você sabe dele é o que está na memória, e o Roadmap não conta o avanço dele. Diga isso no reporte.
+
 Conferido em 2026-12-03: uma sessão aberta por outra consegue abrir uma terceira, mas o app pede a aprovação do usuário nessa sessão quando o modo de permissão dela não cobre a chamada. O app também recusa abrir sessões em um turno iniciado por mensagem de outra sessão (ainda não conferido para a cadeia de três níveis). Por isso:
 
 1. A orquestradora tenta abrir executores como sessões, como no `dispatch.md`.
